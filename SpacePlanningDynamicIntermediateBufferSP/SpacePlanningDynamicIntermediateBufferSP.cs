@@ -150,21 +150,6 @@ namespace FLImagingExamplesCSharp
 			return (float)f64Value;
 		}
 
-		static TPoint3<float> Add(TPoint3<float> tpA, TPoint3<float> tpB)
-		{
-			return new TPoint3<float>(tpA.x + tpB.x, tpA.y + tpB.y, tpA.z + tpB.z);
-		}
-
-		static TPoint3<float> Sub(TPoint3<float> tpA, TPoint3<float> tpB)
-		{
-			return new TPoint3<float>(tpA.x - tpB.x, tpA.y - tpB.y, tpA.z - tpB.z);
-		}
-
-		static TPoint3<float> Scale(TPoint3<float> tpValue, float f32Scale)
-		{
-			return new TPoint3<float>(tpValue.x * f32Scale, tpValue.y * f32Scale, tpValue.z * f32Scale);
-		}
-
 		static float Dot(TPoint3<float> tpA, TPoint3<float> tpB)
 		{
 			return tpA.x * tpB.x + tpA.y * tpB.y + tpA.z * tpB.z;
@@ -173,14 +158,6 @@ namespace FLImagingExamplesCSharp
 		static TPoint3<float> GetBinWorldOrigin(int i32BinIndex)
 		{
 			return new TPoint3<float>(f32BinWorldSpacingX * i32BinIndex, 0f, 0f);
-		}
-
-		static TPoint3<float> Lerp(TPoint3<float> tpStart, TPoint3<float> tpEnd, float f32T)
-		{
-			return new TPoint3<float>(
-				tpStart.x + (tpEnd.x - tpStart.x) * f32T,
-				tpStart.y + (tpEnd.y - tpStart.y) * f32T,
-				tpStart.z + (tpEnd.z - tpStart.z) * f32T);
 		}
 
 		static SRotationBasis MakeRotationBasis(TPoint3<float> tpAxisX, TPoint3<float> tpAxisY, TPoint3<float> tpAxisZ)
@@ -218,9 +195,7 @@ namespace FLImagingExamplesCSharp
 
 		static TPoint3<float> TransformBinDirection(SRotationBasis binBasis, TPoint3<float> tpLocalDirection)
 		{
-			return Add(
-				Add(Scale(binBasis.tpAxisX, tpLocalDirection.x), Scale(binBasis.tpAxisY, tpLocalDirection.y)),
-				Scale(binBasis.tpAxisZ, tpLocalDirection.z));
+			return binBasis.tpAxisX * tpLocalDirection.x + binBasis.tpAxisY * tpLocalDirection.y + binBasis.tpAxisZ * tpLocalDirection.z;
 		}
 
 		static TPoint3<float> BinLocalDirectionFromWorld(SRotationBasis binBasis, TPoint3<float> tpWorldDirection)
@@ -265,15 +240,13 @@ namespace FLImagingExamplesCSharp
 		static TPoint3<float> WorldFromBinLocal(int i32BinIndex, TPoint3<float> tpLocal)
 		{
 			SBinFrame frame = GetBinFrame(i32BinIndex);
-			TPoint3<float> tpDelta = Sub(tpLocal, frame.tpBinPivot);
-			return Add(frame.tpWorldPivot, TransformBinDirection(frame.basis, tpDelta));
+			return frame.tpWorldPivot + TransformBinDirection(frame.basis, tpLocal - frame.tpBinPivot);
 		}
 
 		static TPoint3<float> BinLocalFromWorld(int i32BinIndex, TPoint3<float> tpWorld)
 		{
 			SBinFrame frame = GetBinFrame(i32BinIndex);
-			TPoint3<float> tpDeltaWorld = Sub(tpWorld, frame.tpWorldPivot);
-			return Add(frame.tpBinPivot, BinLocalDirectionFromWorld(frame.basis, tpDeltaWorld));
+			return frame.tpBinPivot + BinLocalDirectionFromWorld(frame.basis, tpWorld - frame.tpWorldPivot);
 		}
 
 		static CFLGeometry3DQuaternion<float> MakeWorldRotationFromLocalRotation(int i32BinIndex, CFLGeometry3DQuaternion<float> quatLocalRotation)
@@ -341,14 +314,14 @@ namespace FLImagingExamplesCSharp
 		{
 			SAnimationPose pose = new SAnimationPose();
 			pose.quatRotation = MakeWorldRotationFromLocalRotation(i32BinIndex, quatLocalRotation);
-			pose.tpWorldCenter = WorldFromBinLocal(i32BinIndex, Add(tpAabbMinBinLocal, GetObjectExtents(itemSpec, quatLocalRotation)));
+			pose.tpWorldCenter = WorldFromBinLocal(i32BinIndex, tpAabbMinBinLocal + GetObjectExtents(itemSpec, quatLocalRotation));
 			return pose;
 		}
 
 		static SAnimationPose LerpArc(SAnimationPose start, SAnimationPose end, float f32T, float f32ArcHeight)
 		{
 			SAnimationPose pose = new SAnimationPose();
-			pose.tpWorldCenter = Lerp(start.tpWorldCenter, end.tpWorldCenter, f32T);
+			pose.tpWorldCenter = start.tpWorldCenter + (end.tpWorldCenter - start.tpWorldCenter) * f32T;
 			pose.tpWorldCenter.y += f32ArcHeight * (float)Math.Sin(f32Pi * f32T);
 			pose.quatRotation = new CFLGeometry3DQuaternion<float>();
 			pose.quatRotation.SetSphericalLinearInterpolation(start.quatRotation, end.quatRotation, f32T);
@@ -424,10 +397,8 @@ namespace FLImagingExamplesCSharp
 			instance.i32ItemSpecIndex = placement.i32ItemIndex;
 			instance.eRotation = placement.eRotation;
 			instance.tpMin = placement.tpPosition;
-			instance.tpMax = new TPoint3<float>(
-				placement.tpPosition.x + tpSize.x,
-				placement.tpPosition.y + tpSize.y,
-				placement.tpPosition.z + tpSize.z);
+			instance.tpMax = placement.tpPosition + tpSize;
+
 			return instance;
 		}
 
@@ -715,7 +686,7 @@ namespace FLImagingExamplesCSharp
 			listLocalVertices.Clear();
 			List<TPoint3<float>> listVertices = object3D.m_listVertex;
 			for(int i = 0; i < listVertices.Count; ++i)
-				listLocalVertices.Add(Sub(listVertices[i], tpWorldCenter));
+				listLocalVertices.Add(listVertices[i] - tpWorldCenter);
 
 			return new CResult(EResult.OK);
 		}
