@@ -432,16 +432,16 @@ namespace FLImagingExamplesCSharp
 			return placement;
 		}
 
-		static CResult InitializeCoordinateConverter(CSpacePlanningBaseSP alg, ref CSpacePlanningCoordinateConverterSP converter)
+		static CResult InitializeCoordinateConverter(CSpacePlanningBaseSP spacePlanningBaseSP, ref CSpacePlanningCoordinateConverterSP converter)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
 			do
 			{
-				if((res = alg.GetCoordinateConverter(ref converter)).IsFail())
+				if((res = spacePlanningBaseSP.GetCoordinateConverter(ref converter)).IsFail())
 					break;
 
-				for(int i = 0; i < alg.GetBinSpecCount(); ++i)
+				for(int i = 0; i < spacePlanningBaseSP.GetBinSpecCount(); ++i)
 				{
 					SBinFrame frame = GetBinFrame(i);
 					if((res = converter.SetBinTransform(i, frame.tpWorldPivot, frame.tpBinPivot, frame.basis.tpAxisZ, frame.basis.tpAxisY)).IsFail())
@@ -451,7 +451,7 @@ namespace FLImagingExamplesCSharp
 				if(res.IsFail())
 					break;
 
-				for(int i = 0; i < alg.GetItemSpecCount(); ++i)
+				for(int i = 0; i < spacePlanningBaseSP.GetItemSpecCount(); ++i)
 				{
 					if((res = converter.SetItemPivotNormalized(i, new TPoint3<float>(0.5f, 0.5f, 0.5f))).IsFail())
 						break;
@@ -487,20 +487,20 @@ namespace FLImagingExamplesCSharp
 			return File.GetLastWriteTimeUtc(strCache) > File.GetLastWriteTimeUtc(strReference);
 		}
 
-		static string DescribeStrategy(CSpacePlanningDynamicSP alg, SSpacePlanningStrategyId sStrategyId)
+		static string DescribeStrategy(CSpacePlanningDynamicSP spacePlanningDynamicSP, SSpacePlanningStrategyId sStrategyId)
 		{
 			SStrategyInfo info = new SStrategyInfo();
-			string strName = (alg.GetStrategyInfo(sStrategyId, ref info).IsOK() && info.strStrategyName != null) ? info.strStrategyName : "?";
+			string strName = (spacePlanningDynamicSP.GetStrategyInfo(sStrategyId, ref info).IsOK() && info.strStrategyName != null) ? info.strStrategyName : "?";
 			return "\"" + strName + "\" {" + sStrategyId.eGroup.ToString() + ", " + sStrategyId.i32IDInStrategy + "}";
 		}
 
-		static CResult ConfigureAndLearnDefaultModel(CSpacePlanningDynamicSP alg, List<float> itemChances)
+		static CResult ConfigureAndLearnDefaultModel(CSpacePlanningDynamicSP spacePlanningDynamicSP, List<float> itemChances)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
 			do
 			{
-				alg.Clear();
+				spacePlanningDynamicSP.Clear();
 
 				SBinSpec<float>[] arrDefaultBinSpecs = new SBinSpec<float>[]
 				{
@@ -510,7 +510,7 @@ namespace FLImagingExamplesCSharp
 
 				for(int i = 0; i < arrDefaultBinSpecs.Length; ++i)
 				{
-					if((res = alg.AddBinSpec(arrDefaultBinSpecs[i])).IsFail())
+					if((res = spacePlanningDynamicSP.AddBinSpec(arrDefaultBinSpecs[i])).IsFail())
 						break;
 				}
 
@@ -527,7 +527,7 @@ namespace FLImagingExamplesCSharp
 
 				for(int i = 0; i < arrDefaultItemSpecs.Length; ++i)
 				{
-					if((res = alg.AddItemSpec(arrDefaultItemSpecs[i])).IsFail())
+					if((res = spacePlanningDynamicSP.AddItemSpec(arrDefaultItemSpecs[i])).IsFail())
 						break;
 				}
 
@@ -535,16 +535,16 @@ namespace FLImagingExamplesCSharp
 					break;
 
 				SRandomSequenceParameters parameters = SRandomSequenceParameters.CreateInfinite(itemChances, 2);
-				if((res = alg.SetRandomSequenceParameters(parameters)).IsFail() ||
-				   (res = alg.EnableImmediateScoreEvaluation(false)).IsFail())
+				if((res = spacePlanningDynamicSP.SetRandomSequenceParameters(parameters)).IsFail() ||
+				   (res = spacePlanningDynamicSP.EnableImmediateScoreEvaluation(false)).IsFail())
 					break;
 
-				if((res = alg.Learn()).IsFail() ||
-				   (res = alg.SetExecutionMode(EExecutionMode.EvaluateScore)).IsFail() ||
-				   (res = alg.Execute()).IsFail())
+				if((res = spacePlanningDynamicSP.Learn()).IsFail() ||
+				   (res = spacePlanningDynamicSP.SetExecutionMode(EExecutionMode.EvaluateScore)).IsFail() ||
+				   (res = spacePlanningDynamicSP.Execute()).IsFail())
 					break;
 
-				if(!alg.HasValidOptimalStrategy())
+				if(!spacePlanningDynamicSP.HasValidOptimalStrategy())
 					res = new CResult(EResult.NoResult);
 			}
 			while(false);
@@ -552,58 +552,58 @@ namespace FLImagingExamplesCSharp
 			return res;
 		}
 
-		static CResult LearnOrLoadDefaultModel(CSpacePlanningDynamicSP alg, List<float> itemChances, string strCache, string strSource)
+		static CResult LearnOrLoadDefaultModel(CSpacePlanningDynamicSP spacePlanningDynamicSP, List<float> itemChances, string strCache, string strSource)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
 			if(IsCacheUpToDate(strCache, strSource))
 			{
-				res = alg.Load(strCache);
+				res = spacePlanningDynamicSP.Load(strCache);
 
-				if(res.IsOK() && alg.IsLearned() && alg.HasValidOptimalStrategy())
+				if(res.IsOK() && spacePlanningDynamicSP.IsLearned() && spacePlanningDynamicSP.HasValidOptimalStrategy())
 				{
 					SRandomSequenceParameters parameters = new SRandomSequenceParameters();
-					if((res = alg.GetRandomSequenceParameters(ref parameters)).IsFail())
+					if((res = spacePlanningDynamicSP.GetRandomSequenceParameters(ref parameters)).IsFail())
 						return res;
 
 					itemChances.Clear();
 					itemChances.AddRange(parameters.itemChances);
 
-					SSpacePlanningStrategyId sSelected = alg.GetSelectedStrategyId();
-					Console.WriteLine("Loaded cached model: {0} (strategy {1})", strCache, DescribeStrategy(alg, sSelected));
+					SSpacePlanningStrategyId sSelected = spacePlanningDynamicSP.GetSelectedStrategyId();
+					Console.WriteLine("Loaded cached model: {0} (strategy {1})", strCache, DescribeStrategy(spacePlanningDynamicSP, sSelected));
 					return res;
 				}
 			}
 
 			InitializeDefaultSourceItemChances(itemChances);
 
-			if((res = ConfigureAndLearnDefaultModel(alg, itemChances)).IsFail())
+			if((res = ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances)).IsFail())
 				return res;
 
-			SSpacePlanningStrategyId sOptimal = alg.GetOptimalStrategyId();
-			if((res = alg.SelectStrategy(sOptimal)).IsFail())
+			SSpacePlanningStrategyId sOptimal = spacePlanningDynamicSP.GetOptimalStrategyId();
+			if((res = spacePlanningDynamicSP.SelectStrategy(sOptimal)).IsFail())
 				return res;
 
-			CResult resSave = alg.Save(strCache);
+			CResult resSave = spacePlanningDynamicSP.Save(strCache);
 			if(resSave.IsFail())
 				Console.WriteLine("Warning: failed to cache model ({0}): {1}", strCache, resSave.GetString());
 			else
-				Console.WriteLine("Learned and cached model: {0} (strategy {1})", strCache, DescribeStrategy(alg, sOptimal));
+				Console.WriteLine("Learned and cached model: {0} (strategy {1})", strCache, DescribeStrategy(spacePlanningDynamicSP, sOptimal));
 
 			return res;
 		}
 
-		static CResult LoadRuntimeSpecsFromModel(CSpacePlanningBaseSP alg, SRuntimeModelSpecs modelSpecs)
+		static CResult LoadRuntimeSpecsFromModel(CSpacePlanningBaseSP spacePlanningBaseSP, SRuntimeModelSpecs modelSpecs)
 		{
-			if(alg.GetBinSpecCount() < i32BinCount || alg.GetItemSpecCount() <= 0)
+			if(spacePlanningBaseSP.GetBinSpecCount() < i32BinCount || spacePlanningBaseSP.GetItemSpecCount() <= 0)
 				return new CResult(EResult.InvalidData);
 
 			for(int i = 0; i < i32BinCount; ++i)
-				modelSpecs.arrBinSpecs[i] = alg.GetBinSpec(i);
+				modelSpecs.arrBinSpecs[i] = spacePlanningBaseSP.GetBinSpec(i);
 
 			modelSpecs.listItemSpecs.Clear();
-			for(int i = 0; i < alg.GetItemSpecCount(); ++i)
-				modelSpecs.listItemSpecs.Add(alg.GetItemSpec(i));
+			for(int i = 0; i < spacePlanningBaseSP.GetItemSpecCount(); ++i)
+				modelSpecs.listItemSpecs.Add(spacePlanningBaseSP.GetItemSpec(i));
 
 			return new CResult(EResult.OK);
 		}
@@ -617,14 +617,14 @@ namespace FLImagingExamplesCSharp
 				lhs.eAllowed == rhs.eAllowed;
 		}
 
-		static CResult ValidateSameItemSpecs(CSpacePlanningBaseSP alg, List<SItemSpec<float>> listItemSpecs)
+		static CResult ValidateSameItemSpecs(CSpacePlanningBaseSP spacePlanningBaseSP, List<SItemSpec<float>> listItemSpecs)
 		{
-			if(alg.GetItemSpecCount() != listItemSpecs.Count)
+			if(spacePlanningBaseSP.GetItemSpecCount() != listItemSpecs.Count)
 				return new CResult(EResult.Mismatched);
 
-			for(int i = 0; i < alg.GetItemSpecCount(); ++i)
+			for(int i = 0; i < spacePlanningBaseSP.GetItemSpecCount(); ++i)
 			{
-				if(!IsSameItemSpec(alg.GetItemSpec(i), listItemSpecs[i]))
+				if(!IsSameItemSpec(spacePlanningBaseSP.GetItemSpec(i), listItemSpecs[i]))
 					return new CResult(EResult.Mismatched);
 			}
 
@@ -787,17 +787,17 @@ namespace FLImagingExamplesCSharp
 			return PushItemObjectAtPose(view3D, converter, itemSpec, i32ItemSpecIndex, i32BinDestination, pose, 0.95f, ref i32ObjIndex, listLocalVertices);
 		}
 
-		static CResult RebuildInteractiveState(CSpacePlanningDynamicSP alg, SBinState[] arrBins, int i32ExcludedBinIndex, int i32ExcludedPlacedIndex)
+		static CResult RebuildInteractiveState(CSpacePlanningDynamicSP spacePlanningDynamicSP, SBinState[] arrBins, int i32ExcludedBinIndex, int i32ExcludedPlacedIndex)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
 			do
 			{
-				if((res = alg.ClearInteractiveStates()).IsFail())
+				if((res = spacePlanningDynamicSP.ClearInteractiveStates()).IsFail())
 					break;
 
-				if((res = alg.SetExecutionMode(EExecutionMode.Interactive)).IsFail() ||
-				   (res = alg.Execute()).IsFail())
+				if((res = spacePlanningDynamicSP.SetExecutionMode(EExecutionMode.Interactive)).IsFail() ||
+				   (res = spacePlanningDynamicSP.Execute()).IsFail())
 					break;
 
 				bool bFailed = false;
@@ -810,8 +810,8 @@ namespace FLImagingExamplesCSharp
 							continue;
 
 						SPlacementInfo placement = MakePlacementInfo(i32BinIndex, bin.listItems[i]);
-						if((res = alg.PushItem(placement.i32ItemIndex, 1)).IsFail() ||
-						   (res = alg.AddPlacement(placement)).IsFail())
+						if((res = spacePlanningDynamicSP.PushItem(placement.i32ItemIndex, 1)).IsFail() ||
+						   (res = spacePlanningDynamicSP.AddPlacement(placement)).IsFail())
 						{
 							bFailed = true;
 							break;
@@ -832,14 +832,14 @@ namespace FLImagingExamplesCSharp
 			return res;
 		}
 
-		static CResult FindRecommendedPlacementInBin(CSpacePlanningDynamicSP alg, int i32BinIndex, ref SPlacementInfo placement)
+		static CResult FindRecommendedPlacementInBin(CSpacePlanningDynamicSP spacePlanningDynamicSP, int i32BinIndex, ref SPlacementInfo placement)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
 			do
 			{
 				List<SPlacementInfo> listCandidates = new List<SPlacementInfo>();
-				if((res = alg.GetRecommendedNextPlacements(256, ref listCandidates)).IsFail())
+				if((res = spacePlanningDynamicSP.GetRecommendedNextPlacements(256, ref listCandidates)).IsFail())
 					break;
 
 				for(int i = 0; i < listCandidates.Count; ++i)
@@ -858,7 +858,7 @@ namespace FLImagingExamplesCSharp
 			return res;
 		}
 
-		static CResult TryPlaceSourceInBuffer(CSpacePlanningDynamicSP alg, CSpacePlanningCoordinateConverterSP converter, SBinState[] arrBins, List<SItemSpec<float>> listItemSpecs, SBinSpec<float> binSpecBuffer, SSourceSlot sourceSlot, ref bool bPlaced, Action fnOnStep, FnAnimateMove fnAnimateMove)
+		static CResult TryPlaceSourceInBuffer(CSpacePlanningDynamicSP spacePlanningDynamicSP, CSpacePlanningCoordinateConverterSP converter, SBinState[] arrBins, List<SItemSpec<float>> listItemSpecs, SBinSpec<float> binSpecBuffer, SSourceSlot sourceSlot, ref bool bPlaced, Action fnOnStep, FnAnimateMove fnAnimateMove)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 			bPlaced = false;
@@ -867,14 +867,14 @@ namespace FLImagingExamplesCSharp
 
 			do
 			{
-				if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+				if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 					break;
 
-				if((res = alg.PushItem(i32SourceItemType, 1)).IsFail())
+				if((res = spacePlanningDynamicSP.PushItem(i32SourceItemType, 1)).IsFail())
 					break;
 
 				SPlacementInfo placement = null;
-				res = FindRecommendedPlacementInBin(alg, i32BinBuffer, ref placement);
+				res = FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinBuffer, ref placement);
 				if(res.IsFail())
 				{
 					if(res == new CResult(EResult.DoesNotExist) || res == new CResult(EResult.FullOfCapacity))
@@ -905,7 +905,7 @@ namespace FLImagingExamplesCSharp
 						break;
 				}
 
-				if((res = alg.AddPlacement(placement)).IsFail())
+				if((res = spacePlanningDynamicSP.AddPlacement(placement)).IsFail())
 					break;
 
 				sourceSlot.eState = ESourceState.NeedNewSource;
@@ -930,7 +930,7 @@ namespace FLImagingExamplesCSharp
 			return res;
 		}
 
-		static CResult MoveOnePendingItemToDestination(CSpacePlanningDynamicSP alg, CSpacePlanningCoordinateConverterSP converter, SBinState[] arrBins, List<SItemSpec<float>> listItemSpecs, SBinSpec<float> binSpecBuffer, SSourceSlot sourceSlot, Action fnOnStep, FnAnimateMove fnAnimateMove)
+		static CResult MoveOnePendingItemToDestination(CSpacePlanningDynamicSP spacePlanningDynamicSP, CSpacePlanningCoordinateConverterSP converter, SBinState[] arrBins, List<SItemSpec<float>> listItemSpecs, SBinSpec<float> binSpecBuffer, SSourceSlot sourceSlot, Action fnOnStep, FnAnimateMove fnAnimateMove)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 			int i32SourceItemType = sourceSlot.i32ItemType;
@@ -938,7 +938,7 @@ namespace FLImagingExamplesCSharp
 
 			do
 			{
-				if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+				if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 					break;
 
 				bool bFailed = false;
@@ -947,7 +947,7 @@ namespace FLImagingExamplesCSharp
 					if(arrBins[i32BinBuffer].listCountAbove[i] != 0)
 						continue;
 
-					if((res = alg.PushItem(arrBins[i32BinBuffer].listItems[i].i32ItemSpecIndex, 1)).IsFail())
+					if((res = spacePlanningDynamicSP.PushItem(arrBins[i32BinBuffer].listItems[i].i32ItemSpecIndex, 1)).IsFail())
 					{
 						bFailed = true;
 						break;
@@ -957,11 +957,11 @@ namespace FLImagingExamplesCSharp
 				if(bFailed)
 					break;
 
-				if((res = alg.PushItem(i32SourceItemType, 1)).IsFail())
+				if((res = spacePlanningDynamicSP.PushItem(i32SourceItemType, 1)).IsFail())
 					break;
 
 				SPlacementInfo placement = null;
-				res = FindRecommendedPlacementInBin(alg, i32BinDestination, ref placement);
+				res = FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinDestination, ref placement);
 				if(res.IsFail())
 				{
 					if(res == new CResult(EResult.DoesNotExist) || res == new CResult(EResult.FullOfCapacity))
@@ -1000,7 +1000,7 @@ namespace FLImagingExamplesCSharp
 						break;
 				}
 
-				if((res = alg.AddPlacement(placement)).IsFail())
+				if((res = spacePlanningDynamicSP.AddPlacement(placement)).IsFail())
 					break;
 
 				if(bUseBufferedItem)
@@ -1016,7 +1016,7 @@ namespace FLImagingExamplesCSharp
 
 				arrBins[i32BinDestination].AddInstance(MakeItemInstance(listItemSpecs, placement));
 
-				if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+				if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 					break;
 
 				Console.WriteLine("[destination] arrival {0,2}: {1} item type {2} rotation {3} -> Destination [{4:F1}, {5:F1}, {6:F1}]  (Destination:{7}, Buffer:{8})",
@@ -1035,7 +1035,7 @@ namespace FLImagingExamplesCSharp
 			return res;
 		}
 
-		static CResult ProcessSourceArrival(CSpacePlanningDynamicSP alg, CSpacePlanningCoordinateConverterSP converter, SBinState[] arrBins, List<SItemSpec<float>> listItemSpecs, SBinSpec<float> binSpecBuffer, SSourceSlot sourceSlot, Action fnOnStep, FnAnimateMove fnAnimateMove)
+		static CResult ProcessSourceArrival(CSpacePlanningDynamicSP spacePlanningDynamicSP, CSpacePlanningCoordinateConverterSP converter, SBinState[] arrBins, List<SItemSpec<float>> listItemSpecs, SBinSpec<float> binSpecBuffer, SSourceSlot sourceSlot, Action fnOnStep, FnAnimateMove fnAnimateMove)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
@@ -1043,13 +1043,13 @@ namespace FLImagingExamplesCSharp
 			for(int i32Attempt = 0; i32Attempt < i32MaxAttemptCount; ++i32Attempt)
 			{
 				bool bPlacedInBuffer = false;
-				if((res = TryPlaceSourceInBuffer(alg, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, ref bPlacedInBuffer, fnOnStep, fnAnimateMove)).IsFail())
+				if((res = TryPlaceSourceInBuffer(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, ref bPlacedInBuffer, fnOnStep, fnAnimateMove)).IsFail())
 					return res;
 
 				if(bPlacedInBuffer)
 					return new CResult(EResult.OK);
 
-				if((res = MoveOnePendingItemToDestination(alg, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)).IsFail())
+				if((res = MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)).IsFail())
 					return res;
 
 				if(sourceSlot.eState == ESourceState.NeedNewSource)
@@ -1098,33 +1098,33 @@ namespace FLImagingExamplesCSharp
 
 			do
 			{
-				CSpacePlanningDynamicSP alg = new CSpacePlanningDynamicSP();
+				CSpacePlanningDynamicSP spacePlanningDynamicSP = new CSpacePlanningDynamicSP();
 
 				string strSource = Assembly.GetExecutingAssembly().Location;
-				string strCache = string.Format("SpacePlanningDynamicIntermediateBuffer.{0}", alg.GetFileExtension());
+				string strCache = string.Format("SpacePlanningDynamicIntermediateBuffer.{0}", spacePlanningDynamicSP.GetFileExtension());
 
 				List<float> itemChances = new List<float>();
-				if((res = LearnOrLoadDefaultModel(alg, itemChances, strCache, strSource)).IsFail())
+				if((res = LearnOrLoadDefaultModel(spacePlanningDynamicSP, itemChances, strCache, strSource)).IsFail())
 				{
 					ErrorPrint(res, "Failed to prepare the default model.\n");
 					break;
 				}
 
 				SRuntimeModelSpecs modelSpecs = new SRuntimeModelSpecs();
-				if((res = LoadRuntimeSpecsFromModel(alg, modelSpecs)).IsFail())
+				if((res = LoadRuntimeSpecsFromModel(spacePlanningDynamicSP, modelSpecs)).IsFail())
 				{
 					ErrorPrint(res, "Failed to load runtime specs from the model.\n");
 					break;
 				}
 
-				if((res = ValidateSameItemSpecs(alg, modelSpecs.listItemSpecs)).IsFail())
+				if((res = ValidateSameItemSpecs(spacePlanningDynamicSP, modelSpecs.listItemSpecs)).IsFail())
 				{
 					ErrorPrint(res, "Loaded item specs do not match the runtime specs.\n");
 					break;
 				}
 
 				CSpacePlanningCoordinateConverterSP converter = new CSpacePlanningCoordinateConverterSP();
-				if((res = InitializeCoordinateConverter(alg, ref converter)).IsFail())
+				if((res = InitializeCoordinateConverter(spacePlanningDynamicSP, ref converter)).IsFail())
 				{
 					ErrorPrint(res, "Failed to initialize the coordinate converter.\n");
 					break;
@@ -1176,8 +1176,8 @@ namespace FLImagingExamplesCSharp
 
 					float f32TotalDestination = 0f, f32UsedDestination = 0f;
 					float f32TotalBuffer = 0f, f32UsedBuffer = 0f;
-					alg.GetCurrentVolumeUsage(i32BinDestination, ref f32TotalDestination, ref f32UsedDestination);
-					alg.GetCurrentVolumeUsage(i32BinBuffer, ref f32TotalBuffer, ref f32UsedBuffer);
+					spacePlanningDynamicSP.GetCurrentVolumeUsage(i32BinDestination, ref f32TotalDestination, ref f32UsedDestination);
+					spacePlanningDynamicSP.GetCurrentVolumeUsage(i32BinBuffer, ref f32TotalBuffer, ref f32UsedBuffer);
 
 					string strStatus;
 					if(sourceSlot.eState == ESourceState.HasSource)
@@ -1255,7 +1255,7 @@ namespace FLImagingExamplesCSharp
 					}
 				};
 
-				if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+				if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 				{
 					ErrorPrint(res, "Failed to initialize the interactive state.\n");
 					break;
@@ -1283,7 +1283,7 @@ namespace FLImagingExamplesCSharp
 						Console.WriteLine("[source] arrival {0,2}: item type {1}", sourceSlot.i32ArrivalIndex, sourceSlot.i32ItemType);
 					}
 
-					if((res = ProcessSourceArrival(alg, converter, arrBins, modelSpecs.listItemSpecs, modelSpecs.arrBinSpecs[i32BinBuffer], sourceSlot, fnRender, fnAnimateMove)).IsFail())
+					if((res = ProcessSourceArrival(spacePlanningDynamicSP, converter, arrBins, modelSpecs.listItemSpecs, modelSpecs.arrBinSpecs[i32BinBuffer], sourceSlot, fnRender, fnAnimateMove)).IsFail())
 					{
 						if(res == new CResult(EResult.FullOfCapacity))
 							Console.WriteLine("Arrival {0}: Destination and Buffer cannot accept the source item. Stopping.", sourceSlot.i32ArrivalIndex);

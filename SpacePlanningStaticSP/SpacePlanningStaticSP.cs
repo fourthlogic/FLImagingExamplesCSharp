@@ -23,16 +23,16 @@ namespace FLImagingExamplesCSharp
 			Console.ReadKey();
 		}
 
-		static CResult InitializeCoordinateConverter(CSpacePlanningBaseSP alg, ref CSpacePlanningCoordinateConverterSP converter)
+		static CResult InitializeCoordinateConverter(CSpacePlanningBaseSP spacePlanningBaseSP, ref CSpacePlanningCoordinateConverterSP converter)
 		{
 			CResult res = new CResult(EResult.UnknownError);
 
 			do
 			{
-				if((res = alg.GetCoordinateConverter(ref converter)).IsFail())
+				if((res = spacePlanningBaseSP.GetCoordinateConverter(ref converter)).IsFail())
 					break;
 
-				int i32BinCount = alg.GetBinSpecCount();
+				int i32BinCount = spacePlanningBaseSP.GetBinSpecCount();
 				for(int i = 0; i < i32BinCount; ++i)
 				{
 					TPoint3<float> tpWorldPivot = new TPoint3<float>(16f * i, 0f, 0f);
@@ -47,7 +47,7 @@ namespace FLImagingExamplesCSharp
 				if(res.IsFail())
 					break;
 
-				int i32ItemCount = alg.GetItemSpecCount();
+				int i32ItemCount = spacePlanningBaseSP.GetItemSpecCount();
 				for(int i = 0; i < i32ItemCount; ++i)
 				{
 					if((res = converter.SetItemPivotNormalized(i, new TPoint3<float>(0.5f, 0.5f, 0.5f))).IsFail())
@@ -81,12 +81,12 @@ namespace FLImagingExamplesCSharp
 			do
 			{
 				// 알고리즘 객체 선언 // Declare algorithm object
-				CSpacePlanningStaticSP alg = new CSpacePlanningStaticSP();
+				CSpacePlanningStaticSP spacePlanningStaticSP = new CSpacePlanningStaticSP();
 
 				// Bin spec 설정 // Set the bin spec
 				SBinSpec<float> binSpec = new SBinSpec<float>(8f, 6f, 8f);
 
-				if((res = alg.AddBinSpec(binSpec)).IsFail())
+				if((res = spacePlanningStaticSP.AddBinSpec(binSpec)).IsFail())
 				{
 					ErrorPrint(res, "Failed to add bin spec.\n");
 					break;
@@ -97,9 +97,9 @@ namespace FLImagingExamplesCSharp
 				SItemSpec<float> itemSpec2 = new SItemSpec<float>(4f, 3f, 3f, 1f, ERotationAllowance.NoRotation);
 				SItemSpec<float> itemSpec3 = new SItemSpec<float>(5f, 3f, 2f, 1f, ERotationAllowance.NoRotation);
 
-				if((res = alg.AddItemSpec(itemSpec1)).IsFail() ||
-				   (res = alg.AddItemSpec(itemSpec2)).IsFail() ||
-				   (res = alg.AddItemSpec(itemSpec3)).IsFail())
+				if((res = spacePlanningStaticSP.AddItemSpec(itemSpec1)).IsFail() ||
+				   (res = spacePlanningStaticSP.AddItemSpec(itemSpec2)).IsFail() ||
+				   (res = spacePlanningStaticSP.AddItemSpec(itemSpec3)).IsFail())
 				{
 					ErrorPrint(res, "Failed to add item spec.\n");
 					break;
@@ -109,7 +109,7 @@ namespace FLImagingExamplesCSharp
 				List<int> itemCounts = new List<int>() { 4, 3, 2 };
 				SStaticListParameters parameters = new SStaticListParameters(itemCounts);
 
-				if((res = alg.SetStaticListParameters(parameters)).IsFail())
+				if((res = spacePlanningStaticSP.SetStaticListParameters(parameters)).IsFail())
 				{
 					ErrorPrint(res, "Failed to set static list parameters.\n");
 					break;
@@ -123,10 +123,10 @@ namespace FLImagingExamplesCSharp
 				var evaluationCaseB = new CScoreEvaluationCaseOrderFreeSP(itemCounts);
 				var evaluationCaseC = new CScoreEvaluationCaseShuffledSP(itemCounts, 2, 20260729UL);
 
-				if((res = alg.AddScoreEvaluationCase(evaluationCaseA, "Alternating sequence")).IsFail() ||
-				   (res = alg.AddScoreEvaluationCase(evaluationCaseB, "Order-free counts")).IsFail() ||
-				   (res = alg.AddScoreEvaluationCase(evaluationCaseC, "Seeded shuffle")).IsFail() ||
-				   (res = alg.EnableImmediateScoreEvaluation(false)).IsFail())
+				if((res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseA, "Alternating sequence")).IsFail() ||
+				   (res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseB, "Order-free counts")).IsFail() ||
+				   (res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseC, "Seeded shuffle")).IsFail() ||
+				   (res = spacePlanningStaticSP.EnableImmediateScoreEvaluation(false)).IsFail())
 				{
 					ErrorPrint(res, "Failed to configure score-evaluation cases.\n");
 					break;
@@ -136,20 +136,20 @@ namespace FLImagingExamplesCSharp
 
 				// Learn은 전략을 준비하고, EvaluateScore mode의 Execute가 같은 case들을 평가
 				// Learn prepares strategies; Execute in EvaluateScore mode evaluates the same cases
-				if((res = alg.Learn()).IsFail())
+				if((res = spacePlanningStaticSP.Learn()).IsFail())
 				{
 					ErrorPrint(res, "Failed to learn.\n");
 					break;
 				}
 
-				if((res = alg.SetExecutionMode(EExecutionMode.EvaluateScore)).IsFail() ||
-				   (res = alg.Execute()).IsFail())
+				if((res = spacePlanningStaticSP.SetExecutionMode(EExecutionMode.EvaluateScore)).IsFail() ||
+				   (res = spacePlanningStaticSP.Execute()).IsFail())
 				{
 					ErrorPrint(res, "Failed to evaluate scores.\n");
 					break;
 				}
 
-				if(!alg.HasValidScoreEvaluation())
+				if(!spacePlanningStaticSP.HasValidScoreEvaluation())
 				{
 					ErrorPrint(new CResult(EResult.NoResult), "Score evaluation did not commit results.\n");
 					break;
@@ -158,7 +158,7 @@ namespace FLImagingExamplesCSharp
 				// 한 고정 strategy에 대해 case별 요약과 실제 배치 순서를 보관
 				// Keep each case summary and actual placement order for one fixed strategy
 				var evaluationStrategyId = new SSpacePlanningStrategyId(EStrategyGroup.Search, 0);
-				int i32EvaluationCaseCount = alg.GetScoreEvaluationCaseCount();
+				int i32EvaluationCaseCount = spacePlanningStaticSP.GetScoreEvaluationCaseCount();
 				if(i32EvaluationCaseCount != 3)
 				{
 					ErrorPrint(new CResult(EResult.NoResult), "Expected three committed score-evaluation cases.\n");
@@ -171,8 +171,8 @@ namespace FLImagingExamplesCSharp
 				for(int i = 0; i < i32EvaluationCaseCount; ++i)
 				{
 					arrEvaluationResults[i] = new SScoreEvaluationResult();
-					if((res = alg.GetScoreEvaluationCaseInfo(i, ref arrCaseInfos[i])).IsFail() ||
-					   (res = alg.GetScoreEvaluationResult(
+					if((res = spacePlanningStaticSP.GetScoreEvaluationCaseInfo(i, ref arrCaseInfos[i])).IsFail() ||
+					   (res = spacePlanningStaticSP.GetScoreEvaluationResult(
 						   evaluationStrategyId,
 						   arrCaseInfos[i].u64CaseId,
 						   ref arrEvaluationResults[i])).IsFail())
@@ -194,7 +194,7 @@ namespace FLImagingExamplesCSharp
 					break;
 
 				CSpacePlanningCoordinateConverterSP converter = new CSpacePlanningCoordinateConverterSP();
-				if((res = InitializeCoordinateConverter(alg, ref converter)).IsFail())
+				if((res = InitializeCoordinateConverter(spacePlanningStaticSP, ref converter)).IsFail())
 				{
 					ErrorPrint(res, "Failed to initialize the coordinate converter.\n");
 					break;
@@ -241,7 +241,7 @@ namespace FLImagingExamplesCSharp
 				if(res.IsFail())
 					break;
 
-				int i32BinCount = alg.GetBinSpecCount();
+				int i32BinCount = spacePlanningStaticSP.GetBinSpecCount();
 				int i32ViewWidth = 600;
 				int i32ViewHeight = 500;
 
