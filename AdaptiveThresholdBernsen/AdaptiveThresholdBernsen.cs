@@ -102,6 +102,9 @@ namespace FLImagingExamplesCSharp
 				// Destination 이미지 설정 // Set destination image
 				adaptiveThresholdBernsen.SetDestinationImage(ref fliDstImage);
 
+				// 커널 사이즈 입력 // Set Kernel SIze
+				adaptiveThresholdBernsen.SetKernel(27, 27);
+
 				// 대비 임계값 설정 // Set contrast threshold 
 				adaptiveThresholdBernsen.SetContrastThreshold(new CMultiVar<double>(30.0));
 
