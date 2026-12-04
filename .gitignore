@@ -362,6 +362,6 @@ ASALocalRun/
 *flg
 *.flmg
 
-# Space Planning Files
+# Space Planning Legacy Files
 *.flsps
 *.flspd

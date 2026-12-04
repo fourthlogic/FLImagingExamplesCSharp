@@ -9,8 +9,8 @@
     <ProjectGuid>{1763D28F-565D-4855-BB96-D8DC10DFC813}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>SpacePlanningStaticRoundTripSP</RootNamespace>
-    <AssemblyName>SpacePlanningStaticRoundTripSP</AssemblyName>
+    <RootNamespace>SpacePlanningLegacyStaticRoundTripSP</RootNamespace>
+    <AssemblyName>SpacePlanningLegacyStaticRoundTripSP</AssemblyName>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <TargetFrameworkProfile>Client</TargetFrameworkProfile>
     <FileAlignment>512</FileAlignment>
@@ -115,7 +115,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="SpacePlanningStaticRoundTripSP.cs" />
+    <Compile Include="SpacePlanningLegacyStaticRoundTripSP.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

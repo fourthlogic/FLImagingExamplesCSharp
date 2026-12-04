@@ -2,11 +2,11 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("SpacePlanningStaticRoundTripSP")]
+[assembly: AssemblyTitle("SpacePlanningLegacyStaticRoundTripSP")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("SpacePlanningStaticRoundTripSP")]
+[assembly: AssemblyProduct("SpacePlanningLegacyStaticRoundTripSP")]
 [assembly: AssemblyCopyright("Copyright © 2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
