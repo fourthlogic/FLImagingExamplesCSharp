@@ -45,7 +45,7 @@ namespace FLImagingExamplesCSharp
 			{
 				CResult res;
 				// 이미지 로드 // Load image
-				if((res = fliSourceImage.Load("../../ExampleImages/ChannelMean/Color.flif")).IsFail())
+				if((res = fliSourceImage.Load("../../ExampleImages/OperationChannelMean/Color.flif")).IsFail())
 				{
 					ErrorPrint(res, "Failed to load the image file.\n");
 					break;
