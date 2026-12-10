@@ -14,7 +14,7 @@ using CResult = FLImagingCLR.CResult;
 
 namespace FLImagingExamplesCSharp
 {
-	class ChannelL2Norm
+	class OperationChannelL2Norm
 	{
 		public static void ErrorPrint(CResult cResult, string str)
 		{
