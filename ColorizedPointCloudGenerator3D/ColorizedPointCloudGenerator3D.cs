@@ -385,7 +385,7 @@ namespace FLImagingExamplesCSharp
 				}
 
 				// Execution Destination 3D Object 설정 // Set Execution Destination 3D Object
-				if((res = colorizedPointCloudGenerator3D.SetDestination3DObject(ref fl3DDstObj)).IsFail())
+				if((res = colorizedPointCloudGenerator3D.SetDestinationObject(ref fl3DDstObj)).IsFail())
 				{
 					ErrorPrint(res, "Failed to set Execution Destination 3D Object.\n");
 					break;
