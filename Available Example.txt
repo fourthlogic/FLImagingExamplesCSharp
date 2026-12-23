@@ -88,6 +88,11 @@
         - An example of an algorithm that calucalates the convex hull of a point cloud.
         - 3D 포인트 클라우드의 볼록껍질을 구하는 알고리즘 예제.
         
+    - [Cylinder Detector 3D]
+      - CylinderDetector3D
+        - An example of cylinder detection in a point cloud containing multiple surface types.
+        - 여러 종류의 표면이 섞인 포인트 클라우드에서 원통을 검출하는 알고리즘 예제.
+
     - [Plane Detector 3D]
       - PlaneDetector3D
         - The example of an algorithm for plane detection in normal-equipped point clouds or meshes.
