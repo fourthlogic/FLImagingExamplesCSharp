@@ -77,8 +77,10 @@ namespace FLImagingExamplesCSharp
 				// Set the normal similarity, minimum surface coverage and sort criterion
 				if((res = cylinderDetector3D.SetSourceObject(ref floSrcObject)).IsFail() ||
 				   (res = cylinderDetector3D.SetMaxCount(9)).IsFail() ||
-				   (res = cylinderDetector3D.SetMinimumInlierCount(40)).IsFail() ||
+				   (res = cylinderDetector3D.EnableInlierCountFilter(true)).IsFail() ||
+				   (res = cylinderDetector3D.EnableSurfaceCoverageFilter(true)).IsFail() ||
 				   (res = cylinderDetector3D.SetFitCosineSimilarity(0.98f)).IsFail() ||
+				   (res = cylinderDetector3D.SetMinimumInlierCount(40)).IsFail() ||
 				   (res = cylinderDetector3D.SetMinimumSurfaceCoverage(0.25f)).IsFail() ||
 				   (res = cylinderDetector3D.SetScoreItem(CCylinderDetector3D.EScoreItem.SurfaceCoverage, ESortOrder.Descending)).IsFail())
 				{
@@ -189,6 +191,9 @@ namespace FLImagingExamplesCSharp
 				// 뷰가 종료될 때까지 기다림 // Wait for the views to close
 				while(view3DSrc.IsAvailable() && view3DResult.IsAvailable())
 					CThreadUtilities.Sleep(1);
+
+				view3DSrc.Destroy();
+				view3DResult.Destroy();
 			}
 			while(false);
 		}

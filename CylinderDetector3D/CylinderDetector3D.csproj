@@ -9,8 +9,8 @@
     <ProjectGuid>{7E18D788-DA87-4C4E-BE5B-F9DF4C8D8710}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>SphereDetector3D</RootNamespace>
-    <AssemblyName>SphereDetector3D</AssemblyName>
+    <RootNamespace>CylinderDetector3D</RootNamespace>
+    <AssemblyName>CylinderDetector3D</AssemblyName>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <TargetFrameworkProfile>Client</TargetFrameworkProfile>
     <FileAlignment>512</FileAlignment>
